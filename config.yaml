@@ -1,0 +1,16 @@
+data:
+  seed: 42
+  freq: h
+model:
+  n_estimators: 100
+  alpha: 0.8
+  batch_size: 32
+  dropout: 0.2
+output:
+  figures_dir: images
+  figure_format: png
+  figure_dpi: 300
+  font_family: serif
+  figsize:
+  - 16
+  - 5

@@ -4,6 +4,17 @@ Generated script to create Tufte-style visualizations
 """
 import logging
 
+
+def load_config(config_path=None):
+    """Load configuration from YAML file."""
+    if config_path is None:
+        config_path = Path(__file__).parent / 'config.yaml'
+    if not config_path.exists():
+        return {}
+    with open(config_path) as _f:
+        import yaml as _yaml
+        return _yaml.safe_load(_f) or {}
+
 logger = logging.getLogger(__name__)
 
 
@@ -13,7 +24,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 
 # Set random seeds
-np.random.seed(42)
+np.random.seed(config.get('data', {}).get('seed', 42))
 try:
     import tensorflow as tf
     tf.random.set_seed(42)
@@ -266,6 +277,7 @@ logger.info(f"Transformer training time: {transformer_time:.2f} seconds")
 
 # Code block 5
 from tensorflow.keras.layers import Conv1D, Add, Activation
+import yaml
 
 def tcn_block(inputs, filters, kernel_size=3, dilation_rate=1, dropout=0.2):
     """TCN residual block with dilated convolutions"""
@@ -336,7 +348,7 @@ results = {
 }
 
 # Visualization
-fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+fig, axes = plt.subplots(1, 3, figsize=tuple(config.get('output', {}).get('figsize', [16, 5])))
 
 # MAE
 mae_vals = [results[m]['MAE'] for m in results.keys()]

@@ -11,7 +11,28 @@ from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import mean_absolute_percentage_error, mean_absolute_error
 from typing import Tuple
 
-np.random.seed(42)
+import logging
+import yaml
+
+from pathlib import Path
+
+
+def load_config(config_path=None):
+    """Load configuration from YAML file."""
+    if config_path is None:
+        config_path = Path(__file__).parent / 'config.yaml'
+    if not config_path.exists():
+        return {}
+    with open(config_path) as _f:
+        import yaml as _yaml
+        return _yaml.safe_load(_f) or {}
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+np.random.seed(config.get('data', {}).get('seed', 42))
 plt.rcParams.update({
     'font.family': 'serif',
     'axes.spines.top': False,
@@ -93,7 +114,7 @@ def analyze_load_curve():
     weekday_load = generate_base_load_curve(24, 1000)
     weekend_load = generate_base_load_curve(24, 850)
     
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3))
+    fig, axes = plt.subplots(1, 2, figsize=tuple(config.get('output', {}).get('figsize', [10, 3])))
     
     hours = range(24)
     axes[0].plot(hours, weekday_load, linewidth=1.5, color='#2c3e50', label='Weekday')
@@ -116,10 +137,10 @@ def analyze_load_curve():
     
     save_fig('load_daily_patterns.png')
     
-    print(f"\nDaily Load Analysis")
-    print(f"Weekday peak: {weekday_load.max():.0f} MW")
-    print(f"Weekend peak: {weekend_load.max():.0f} MW")
-    print(f"Weekend reduction: {(1 - weekend_load.max()/weekday_load.max())*100:.1f}%")
+    logger.info(f"\nDaily Load Analysis")
+    logger.info(f"Weekday peak: {weekday_load.max():.0f} MW")
+    logger.info(f"Weekend peak: {weekend_load.max():.0f} MW")
+    logger.info(f"Weekend reduction: {(1 - weekend_load.max()/weekday_load.max())*100:.1f}%")
 
 def analyze_weather_impact():
     """Visualize weather effects on load"""
@@ -142,10 +163,10 @@ def analyze_weather_impact():
     
     save_fig('load_weather_impact.png')
     
-    print(f"\nWeather Impact Analysis")
-    print(f"Normal day peak: {normal_day.max():.0f} MW")
-    print(f"Hot/humid peak: {hot_humid.max():.0f} MW (+{(hot_humid.max()/normal_day.max()-1)*100:.1f}%)")
-    print(f"Cold day peak: {cold_day.max():.0f} MW (+{(cold_day.max()/normal_day.max()-1)*100:.1f}%)")
+    logger.info(f"\nWeather Impact Analysis")
+    logger.info(f"Normal day peak: {normal_day.max():.0f} MW")
+    logger.info(f"Hot/humid peak: {hot_humid.max():.0f} MW (+{(hot_humid.max()/normal_day.max()-1)*100:.1f}%)")
+    logger.info(f"Cold day peak: {cold_day.max():.0f} MW (+{(cold_day.max()/normal_day.max()-1)*100:.1f}%)")
 
 def analyze_weekly_patterns():
     """Visualize week-ahead forecast"""
@@ -170,10 +191,10 @@ def analyze_weekly_patterns():
     
     weekday_avg = df.iloc[:120]['load'].mean()
     weekend_avg = df.iloc[120:]['load'].mean()
-    print(f"\nWeekly Pattern Analysis")
-    print(f"Weekday average: {weekday_avg:.0f} MW")
-    print(f"Weekend average: {weekend_avg:.0f} MW")
-    print(f"Weekend drop: {(1 - weekend_avg/weekday_avg)*100:.1f}%")
+    logger.info(f"\nWeekly Pattern Analysis")
+    logger.info(f"Weekday average: {weekday_avg:.0f} MW")
+    logger.info(f"Weekend average: {weekend_avg:.0f} MW")
+    logger.info(f"Weekend drop: {(1 - weekend_avg/weekday_avg)*100:.1f}%")
 
 def analyze_ml_forecast():
     """Evaluate machine learning forecast accuracy"""
@@ -183,20 +204,20 @@ def analyze_ml_forecast():
     
     mae, mape = forecast_with_ml(df_extended)
     
-    print(f"\nMachine Learning Forecast")
-    print(f"MAE: {mae:.1f} MW")
-    print(f"MAPE: {mape*100:.2f}%")
-    print(f"Typical forecast error: {mape*100:.1f}%")
+    logger.info(f"\nMachine Learning Forecast")
+    logger.info(f"MAE: {mae:.1f} MW")
+    logger.info(f"MAPE: {mape*100:.2f}%")
+    logger.error(f"Typical forecast error: {mape*100:.1f}%")
 
 def main():
-    print("\nLoad Forecasting for Power Trading\n")
+    logger.info("\nLoad Forecasting for Power Trading\n")
     
     analyze_load_curve()
     analyze_weather_impact()
     analyze_weekly_patterns()
     analyze_ml_forecast()
     
-    print("\nOutputs: load_daily_patterns.png, load_weather_impact.png, load_weekly_forecast.png\n")
+    logger.info("\nOutputs: load_daily_patterns.png, load_weather_impact.png, load_weekly_forecast.png\n")
 
 if __name__ == "__main__":
     main()

@@ -109,85 +109,88 @@ def forecast_with_ml(df: pd.DataFrame) -> Tuple[float, float]:
     
     return mae, mape
 
-def analyze_load_curve():
+def analyze_load_curve(plot: bool = False):
     """Visualize typical daily load patterns"""
     weekday_load = generate_base_load_curve(24, 1000)
     weekend_load = generate_base_load_curve(24, 850)
     
-    fig, axes = plt.subplots(1, 2, figsize=tuple(config.get('output', {}).get('figsize', [10, 3])))
+    if plot:
+        fig, axes = plt.subplots(1, 2, figsize=tuple(config.get('output', {}).get('figsize', [10, 3])))
     
-    hours = range(24)
-    axes[0].plot(hours, weekday_load, linewidth=1.5, color='#2c3e50', label='Weekday')
-    axes[0].plot(hours, weekend_load, linewidth=1.5, color='#e74c3c', linestyle='--', label='Weekend')
-    axes[0].set_xlabel('Hour')
-    axes[0].set_ylabel('Load (MW)')
-    axes[0].set_title('Daily Load Patterns')
-    axes[0].legend(frameon=False)
-    axes[0].set_xticks([0, 6, 12, 18, 24])
+        hours = range(24)
+        axes[0].plot(hours, weekday_load, linewidth=1.5, color='#2c3e50', label='Weekday')
+        axes[0].plot(hours, weekend_load, linewidth=1.5, color='#e74c3c', linestyle='--', label='Weekend')
+        axes[0].set_xlabel('Hour')
+        axes[0].set_ylabel('Load (MW)')
+        axes[0].set_title('Daily Load Patterns')
+        axes[0].legend(frameon=False)
+        axes[0].set_xticks([0, 6, 12, 18, 24])
     
-    load_factor_weekday = weekday_load / weekday_load.max()
-    load_factor_weekend = weekend_load / weekend_load.max()
-    axes[1].plot(hours, load_factor_weekday, linewidth=1.5, color='#2c3e50')
-    axes[1].plot(hours, load_factor_weekend, linewidth=1.5, color='#e74c3c', linestyle='--')
-    axes[1].set_xlabel('Hour')
-    axes[1].set_ylabel('Load Factor')
-    axes[1].set_title('Normalized Load Factor')
-    axes[1].set_xticks([0, 6, 12, 18, 24])
-    axes[1].axhline(0.8, color='gray', linestyle=':', linewidth=0.8)
+        load_factor_weekday = weekday_load / weekday_load.max()
+        load_factor_weekend = weekend_load / weekend_load.max()
+        axes[1].plot(hours, load_factor_weekday, linewidth=1.5, color='#2c3e50')
+        axes[1].plot(hours, load_factor_weekend, linewidth=1.5, color='#e74c3c', linestyle='--')
+        axes[1].set_xlabel('Hour')
+        axes[1].set_ylabel('Load Factor')
+        axes[1].set_title('Normalized Load Factor')
+        axes[1].set_xticks([0, 6, 12, 18, 24])
+        axes[1].axhline(0.8, color='gray', linestyle=':', linewidth=0.8)
     
-    save_fig('load_daily_patterns.png')
+        save_fig('load_daily_patterns.png')
     
     logger.info(f"\nDaily Load Analysis")
     logger.info(f"Weekday peak: {weekday_load.max():.0f} MW")
     logger.info(f"Weekend peak: {weekend_load.max():.0f} MW")
     logger.info(f"Weekend reduction: {(1 - weekend_load.max()/weekday_load.max())*100:.1f}%")
 
-def analyze_weather_impact():
+def analyze_weather_impact(plot: bool = False):
     """Visualize weather effects on load"""
     base_load = generate_base_load_curve(24, 1000)
     normal_day = apply_weather_impact(base_load, 75, 50)
     hot_humid = apply_weather_impact(base_load, 98, 75)
     cold_day = apply_weather_impact(base_load, 35, 40)
     
-    fig, ax = plt.subplots(figsize=(10, 4))
+    if plot:
+        fig, ax = plt.subplots(figsize=(10, 4))
     
-    hours = range(24)
-    ax.plot(hours, normal_day, linewidth=1.5, color='#27ae60', label='Normal (75°F, 50%)')
-    ax.plot(hours, hot_humid, linewidth=1.5, color='#e74c3c', label='Hot/Humid (98°F, 75%)')
-    ax.plot(hours, cold_day, linewidth=1.5, color='#3498db', label='Cold (35°F, 40%)')
-    ax.set_xlabel('Hour')
-    ax.set_ylabel('Load (MW)')
-    ax.set_title('Weather Impact on Hourly Load')
-    ax.legend(frameon=False)
-    ax.set_xticks([0, 6, 12, 18, 24])
+        hours = range(24)
+        ax.plot(hours, normal_day, linewidth=1.5, color='#27ae60', label='Normal (75°F, 50%)')
+        ax.plot(hours, hot_humid, linewidth=1.5, color='#e74c3c', label='Hot/Humid (98°F, 75%)')
+        ax.plot(hours, cold_day, linewidth=1.5, color='#3498db', label='Cold (35°F, 40%)')
+        ax.set_xlabel('Hour')
+        ax.set_ylabel('Load (MW)')
+        ax.set_title('Weather Impact on Hourly Load')
+        ax.legend(frameon=False)
+        ax.set_xticks([0, 6, 12, 18, 24])
     
-    save_fig('load_weather_impact.png')
+        save_fig('load_weather_impact.png')
     
     logger.info(f"\nWeather Impact Analysis")
     logger.info(f"Normal day peak: {normal_day.max():.0f} MW")
     logger.info(f"Hot/humid peak: {hot_humid.max():.0f} MW (+{(hot_humid.max()/normal_day.max()-1)*100:.1f}%)")
     logger.info(f"Cold day peak: {cold_day.max():.0f} MW (+{(cold_day.max()/normal_day.max()-1)*100:.1f}%)")
 
-def analyze_weekly_patterns():
+def analyze_weekly_patterns(plot: bool = False):
     """Visualize week-ahead forecast"""
     df = generate_weekly_forecast(1000)
     
-    fig, ax = plt.subplots(figsize=(10, 4))
+    if plot:
+        fig, ax = plt.subplots(figsize=(10, 4))
     
-    colors = ['#2c3e50']*5 + ['#95a5a6']*2
-    for day in range(7):
-        day_data = df.iloc[day*24:(day+1)*24]
-        ax.plot(range(day*24, (day+1)*24), day_data['load'].values, 
-               color=colors[day], linewidth=1, alpha=0.8)
+        colors = ['#2c3e50']*5 + ['#95a5a6']*2
+        for day in range(7):
+            day_data = df.iloc[day*24:(day+1)*24]
+            ax.plot(range(day*24, (day+1)*24), day_data['load'].values, 
+                   color=colors[day], linewidth=1, alpha=0.8)
     
-    ax.axvline(5*24, color='gray', linestyle=':', linewidth=0.8)
-    ax.set_xlabel('Hour of Week')
-    ax.set_ylabel('Load (MW)')
-    ax.set_title('Week-Ahead Load Forecast')
-    ax.text(2.5*24, df['load'].max()*0.95, 'Weekdays', ha='center', fontsize=9, color='#2c3e50')
-    ax.text(6*24, df['load'].max()*0.95, 'Weekend', ha='center', fontsize=9, color='#95a5a6')
+        ax.axvline(5*24, color='gray', linestyle=':', linewidth=0.8)
+        ax.set_xlabel('Hour of Week')
+        ax.set_ylabel('Load (MW)')
+        ax.set_title('Week-Ahead Load Forecast')
+        ax.text(2.5*24, df['load'].max()*0.95, 'Weekdays', ha='center', fontsize=9, color='#2c3e50')
+        ax.text(6*24, df['load'].max()*0.95, 'Weekend', ha='center', fontsize=9, color='#95a5a6')
     
-    save_fig('load_weekly_forecast.png')
+        save_fig('load_weekly_forecast.png')
     
     weekday_avg = df.iloc[:120]['load'].mean()
     weekend_avg = df.iloc[120:]['load'].mean()

@@ -201,7 +201,7 @@ def analyze_ml_forecast():
     logger.info(f"\nMachine Learning Forecast")
     logger.info(f"MAE: {mae:.1f} MW")
     logger.info(f"MAPE: {mape*100:.2f}%")
-    logger.error(f"Typical forecast error: {mape*100:.1f}%")
+    logger.error(f"Typical forecast error: {mape*100:.1f}%", exc_info=True)
 
 def main():
     logger.info("\nLoad Forecasting for Power Trading\n")

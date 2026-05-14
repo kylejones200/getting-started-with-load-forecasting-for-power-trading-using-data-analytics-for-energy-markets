@@ -1,7 +1,7 @@
 # Getting started with Load Forecasting for Power Trading using Data Analytics for Energy Markets
 
-**Published:** 2025-10-06
-**Medium:** [https://medium.com/@kyle-t-jones/getting-started-with-load-forecasting-for-power-trading-using-data-analytics-for-energy-markets-3d6f6762c94f](https://medium.com/@kyle-t-jones/getting-started-with-load-forecasting-for-power-trading-using-data-analytics-for-energy-markets-3d6f6762c94f)
+Published: 2025-10-06
+Medium: [https://medium.com/@kyle-t-jones/getting-started-with-load-forecasting-for-power-trading-using-data-analytics-for-energy-markets-3d6f6762c94f](https://medium.com/@kyle-t-jones/getting-started-with-load-forecasting-for-power-trading-using-data-analytics-for-energy-markets-3d6f6762c94f)
 
 ## About
 

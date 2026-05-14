@@ -3,6 +3,7 @@ Load Forecasting for Power Trading
 Predicting electricity demand patterns for profitable market positioning
 """
 
+import signalplot
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -33,18 +34,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 np.random.seed(config.get('data', {}).get('seed', 42))
-plt.rcParams.update({
-    'font.family': 'serif',
-    'axes.spines.top': False,
-    'axes.spines.right': False,
-    'axes.linewidth': 0.5,
-    'font.size': 9
-})
+signalplot.apply(font_family='serif')
 
-def save_fig(path: str):
-    plt.tight_layout()
-    plt.savefig(path, bbox_inches='tight', dpi=150)
-    plt.close()
 
 def generate_base_load_curve(hours: int = 24, base_load: float = 1000) -> np.ndarray:
     """Generate realistic hourly load pattern"""
@@ -136,7 +127,7 @@ def analyze_load_curve(plot: bool = False):
         axes[1].set_xticks([0, 6, 12, 18, 24])
         axes[1].axhline(0.8, color='gray', linestyle=':', linewidth=0.8)
     
-        save_fig('load_daily_patterns.png')
+        signalplot.save('load_daily_patterns.png')
     
     logger.info(f"\nDaily Load Analysis")
     logger.info(f"Weekday peak: {weekday_load.max():.0f} MW")
@@ -163,7 +154,7 @@ def analyze_weather_impact(plot: bool = False):
         ax.legend(frameon=False)
         ax.set_xticks([0, 6, 12, 18, 24])
     
-        save_fig('load_weather_impact.png')
+        signalplot.save('load_weather_impact.png')
     
     logger.info(f"\nWeather Impact Analysis")
     logger.info(f"Normal day peak: {normal_day.max():.0f} MW")
@@ -190,7 +181,7 @@ def analyze_weekly_patterns(plot: bool = False):
         ax.text(2.5*24, df['load'].max()*0.95, 'Weekdays', ha='center', fontsize=9, color='#2c3e50')
         ax.text(6*24, df['load'].max()*0.95, 'Weekend', ha='center', fontsize=9, color='#95a5a6')
     
-        save_fig('load_weekly_forecast.png')
+        signalplot.save('load_weekly_forecast.png')
     
     weekday_avg = df.iloc[:120]['load'].mean()
     weekend_avg = df.iloc[120:]['load'].mean()

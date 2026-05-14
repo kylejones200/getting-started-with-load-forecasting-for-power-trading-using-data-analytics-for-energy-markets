@@ -64,7 +64,6 @@ images_dir = Path("images")
 images_dir.mkdir(exist_ok=True)
 
 # Update all savefig calls to use images_dir
-import matplotlib.pyplot as plt
 original_savefig = plt.savefig
 
 def savefig_tufte(filename, **kwargs):
@@ -79,10 +78,6 @@ plt.savefig = savefig_tufte
 # Code blocks from article
 
 # Code block 1
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-from pathlib import Path
 
 plt.rcParams.update({
     'font.family': 'serif',
@@ -166,7 +161,6 @@ logger.info(f"Test samples: {len(X_test)}")
 
 # Code block 3
 try:
-    import tensorflow as tf
 except ImportError:
     tf = None
 from tensorflow.keras.models import Sequential

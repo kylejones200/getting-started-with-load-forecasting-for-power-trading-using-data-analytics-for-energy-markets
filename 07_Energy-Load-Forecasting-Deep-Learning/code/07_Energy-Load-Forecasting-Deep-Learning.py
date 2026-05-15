@@ -1,3 +1,6 @@
+import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader, TensorDataset
 import logging
 
 logger = logging.getLogger(__name__)
@@ -38,6 +41,62 @@ ts_scaled = scaler.fit_transform(ts.values.reshape(-1, 1)).flatten()
 
 
 # Create sequences
+class _TransformerForecaster(nn.Module):
+    """Transformer forecaster (auto-generated PyTorch replacement for Keras)."""
+    def __init__(self, n_features: int, d_model: int = 64, nhead: int = 4,
+                 ff_dim: int = 128, num_layers: int = 2,
+                 output_size: int = 64, dropout: float = 0.0):
+        super().__init__()
+        self.proj = nn.Linear(n_features, d_model)
+        layer = nn.TransformerEncoderLayer(d_model, nhead, ff_dim, dropout, batch_first=True)
+        self.encoder = nn.TransformerEncoder(layer, num_layers)
+        self.fc = nn.Linear(d_model, output_size)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.proj(x)
+        x = self.encoder(x)
+        return self.fc(x[:, -1, :])
+
+def _train_torch(model: nn.Module, X_train, y_train, *,
+                 epochs: int = 100, batch_size: int = 32,
+                 lr: float = 0.001, validation_split: float = 0.2,
+                 patience: int = 15) -> nn.Module:
+    """Standard training loop replacing  + model.fit()."""
+    X_t = torch.FloatTensor(X_train)
+    y_t = torch.FloatTensor(y_train)
+    if y_t.dim() == 1:
+        y_t = y_t.unsqueeze(1)
+    n_val = max(1, int(len(X_t) * validation_split))
+    X_val, y_val = X_t[-n_val:], y_t[-n_val:]
+    X_tr, y_tr = X_t[:-n_val], y_t[:-n_val]
+    loader = DataLoader(TensorDataset(X_tr, y_tr), batch_size=batch_size, shuffle=True)
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    criterion = nn.MSELoss()
+    best, wait = float("inf"), 0
+    for _ in range(epochs):
+        model.train()
+        for xb, yb in loader:
+            optimizer.zero_grad()
+            criterion(model(xb), yb).backward()
+            optimizer.step()
+        model.eval()
+        with torch.no_grad():
+            val_loss = criterion(model(X_val), y_val).item()
+        if val_loss < best:
+            best, wait = val_loss, 0
+        else:
+            wait += 1
+            if wait >= patience:
+                break
+    return model
+
+
+def _predict_torch(model: nn.Module, X_test) -> "np.ndarray":
+    """Replace model.predict()."""
+    model.eval()
+    with torch.no_grad():
+        return model(torch.FloatTensor(X_test)).numpy()
+
 def create_sequences(data, seq_length, forecast_horizon=12):
     X, y = [], []
     for i in range(len(data) - seq_length - forecast_horizon + 1):
@@ -61,12 +120,8 @@ logger.info(f"Test samples: {len(X_test)}")
 
 import time
 
-import tensorflow as tf
-from tensorflow.keras.callbacks import EarlyStopping
-from tensorflow.keras.layers import LSTM, Dense, Dropout
-from tensorflow.keras.models import Sequential
 
-tf.random.set_seed(42)
+torch.manual_seed(42)
 
 # Reshape for LSTM
 X_train_lstm = X_train.reshape(X_train.shape[0], X_train.shape[1], 1)
@@ -84,24 +139,15 @@ lstm_model = Sequential(
     ]
 )
 
-lstm_model.compile(optimizer="adam", loss="mse", metrics=["mae"])
 
 # Train
 start_time = time.time()
 early_stop = EarlyStopping(monitor="val_loss", patience=15, restore_best_weights=True)
-history_lstm = lstm_model.fit(
-    X_train_lstm,
-    y_train,
-    epochs=100,
-    batch_size=32,
-    validation_split=0.2,
-    callbacks=[early_stop],
-    verbose=0,
-)
+history_lstm = _train_torch(lstm_model, X_train_lstm, y_train)
 lstm_time = time.time() - start_time
 
 # Predict
-lstm_pred = lstm_model.predict(X_test_lstm, verbose=0)
+lstm_pred = _predict_torch(lstm_model, X_test_lstm, verbose=0)
 
 # Evaluate
 from sklearn.metrics import mean_absolute_error, mean_squared_error
@@ -113,14 +159,12 @@ logger.info(f"LSTM MAE: {lstm_mae:.4f}")
 logger.info(f"LSTM RMSE: {lstm_rmse:.4f}")
 logger.info(f"LSTM training time: {lstm_time:.2f} seconds")
 
-from tensorflow.keras.layers import (
     Dense,
     Dropout,
     Input,
     LayerNormalization,
     MultiHeadAttention,
 )
-from tensorflow.keras.models import Model
 
 
 def transformer_encoder(inputs, head_size, num_heads, ff_dim, dropout=0):
@@ -146,7 +190,7 @@ def build_transformer(
     for _ in range(num_layers):
         x = transformer_encoder(x, head_size, num_heads, ff_dim, dropout=0.2)
 
-    x = tf.keras.layers.GlobalAveragePooling1D()(x)
+    x = x.mean(dim=1)
     x = Dense(ff_dim, activation="relu")(x)
     x = Dropout(0.2)(x)
     outputs = Dense(forecast_horizon)(x)
@@ -155,25 +199,17 @@ def build_transformer(
 
 
 transformer_model = build_transformer(seq_length, forecast_horizon)
-transformer_model.compile(optimizer="adam", loss="mse", metrics=["mae"])
 
 # Train
 start_time = time.time()
-history_trans = transformer_model.fit(
-    X_train_lstm,
-    y_train,
-    epochs=100,
-    batch_size=32,
-    validation_split=0.2,
-    callbacks=[
-        EarlyStopping(monitor="val_loss", patience=15, restore_best_weights=True)
+history_trans = _train_torch(transformer_model, X_train_lstm, y_train)
     ],
     verbose=0,
 )
 transformer_time = time.time() - start_time
 
 # Predict
-transformer_pred = transformer_model.predict(X_test_lstm, verbose=0)
+transformer_pred = _predict_torch(transformer_model, X_test_lstm, verbose=0)
 
 transformer_mae = mean_absolute_error(y_test[:, 0], transformer_pred[:, 0])
 transformer_rmse = np.sqrt(mean_squared_error(y_test[:, 0], transformer_pred[:, 0]))
@@ -182,7 +218,6 @@ logger.info(f"Transformer MAE: {transformer_mae:.4f}")
 logger.info(f"Transformer RMSE: {transformer_rmse:.4f}")
 logger.info(f"Transformer training time: {transformer_time:.2f} seconds")
 
-from tensorflow.keras.layers import Activation, Add, Conv1D
 
 
 def tcn_block(inputs, filters, kernel_size=3, dilation_rate=1, dropout=0.2):
@@ -218,7 +253,7 @@ def build_tcn(seq_length, forecast_horizon, filters=64, num_blocks=3):
         x = tcn_block(x, filters, dilation_rate=dilation)
 
     # Global pooling and output
-    x = tf.keras.layers.GlobalAveragePooling1D()(x)
+    x = x.mean(dim=1)
     x = Dense(64, activation="relu")(x)
     x = Dropout(0.2)(x)
     outputs = Dense(forecast_horizon)(x)
@@ -227,25 +262,17 @@ def build_tcn(seq_length, forecast_horizon, filters=64, num_blocks=3):
 
 
 tcn_model = build_tcn(seq_length, forecast_horizon)
-tcn_model.compile(optimizer="adam", loss="mse", metrics=["mae"])
 
 # Train
 start_time = time.time()
-history_tcn = tcn_model.fit(
-    X_train_lstm,
-    y_train,
-    epochs=100,
-    batch_size=32,
-    validation_split=0.2,
-    callbacks=[
-        EarlyStopping(monitor="val_loss", patience=15, restore_best_weights=True)
+history_tcn = _train_torch(tcn_model, X_train_lstm, y_train)
     ],
     verbose=0,
 )
 tcn_time = time.time() - start_time
 
 # Predict
-tcn_pred = tcn_model.predict(X_test_lstm, verbose=0)
+tcn_pred = _predict_torch(tcn_model, X_test_lstm, verbose=0)
 
 tcn_mae = mean_absolute_error(y_test[:, 0], tcn_pred[:, 0])
 tcn_rmse = np.sqrt(mean_squared_error(y_test[:, 0], tcn_pred[:, 0]))

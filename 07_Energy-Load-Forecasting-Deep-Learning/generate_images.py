@@ -113,6 +113,8 @@ logger.info(f"Test samples: {len(X_test)}")
 
 # Code block 3
 try:
+    import tensorflow as tf
+    tf.random.set_seed(42)
 except ImportError:
     tf = None
 from tensorflow.keras.models import Sequential

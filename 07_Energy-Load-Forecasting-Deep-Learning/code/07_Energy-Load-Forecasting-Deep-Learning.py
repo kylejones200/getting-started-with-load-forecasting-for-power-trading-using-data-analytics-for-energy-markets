@@ -231,17 +231,17 @@ results = {
 fig, axes = plt.subplots(1, 3, figsize=(16, 5))
 
 # MAE
-mae_vals = [results[m]['MAE'] for m in results.keys()]
+mae_vals = [results[m]['MAE'] for m in results]
 axes[0].bar(results.keys(), mae_vals, color=['#1f77b4', '#ff7f0e', '#2ca02c'], alpha=0.8)
 axes[0].set_title('Mean Absolute Error', fontweight='bold')
 axes[0].set_ylabel('MAE')
 # RMSE
-rmse_vals = [results[m]['RMSE'] for m in results.keys()]
+rmse_vals = [results[m]['RMSE'] for m in results]
 axes[1].bar(results.keys(), rmse_vals, color=['#1f77b4', '#ff7f0e', '#2ca02c'], alpha=0.8)
 axes[1].set_title('Root Mean Squared Error', fontweight='bold')
 axes[1].set_ylabel('RMSE')
 # Training Time
-time_vals = [results[m]['Time'] for m in results.keys()]
+time_vals = [results[m]['Time'] for m in results]
 axes[2].bar(results.keys(), time_vals, color=['#1f77b4', '#ff7f0e', '#2ca02c'], alpha=0.8)
 axes[2].set_title('Training Time', fontweight='bold')
 axes[2].set_ylabel('Seconds')

@@ -8,12 +8,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.ensemble import GradientBoostingRegressor
-from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import mean_absolute_percentage_error, mean_absolute_error
-from typing import Tuple
 
 import logging
-import yaml
 
 from pathlib import Path
 
@@ -79,7 +76,7 @@ def create_features(df: pd.DataFrame) -> pd.DataFrame:
     df['lag_168h'] = df['load'].shift(168)
     return df.dropna()
 
-def forecast_with_ml(df: pd.DataFrame) -> Tuple[float, float]:
+def forecast_with_ml(df: pd.DataFrame) -> tuple[float, float]:
     """Train gradient boosting model for load forecasting"""
     df = create_features(df)
     
@@ -129,7 +126,7 @@ def analyze_load_curve(plot: bool = False):
     
         signalplot.save('load_daily_patterns.png')
     
-    logger.info(f"\nDaily Load Analysis")
+    logger.info("\nDaily Load Analysis")
     logger.info(f"Weekday peak: {weekday_load.max():.0f} MW")
     logger.info(f"Weekend peak: {weekend_load.max():.0f} MW")
     logger.info(f"Weekend reduction: {(1 - weekend_load.max()/weekday_load.max())*100:.1f}%")
@@ -156,7 +153,7 @@ def analyze_weather_impact(plot: bool = False):
     
         signalplot.save('load_weather_impact.png')
     
-    logger.info(f"\nWeather Impact Analysis")
+    logger.info("\nWeather Impact Analysis")
     logger.info(f"Normal day peak: {normal_day.max():.0f} MW")
     logger.info(f"Hot/humid peak: {hot_humid.max():.0f} MW (+{(hot_humid.max()/normal_day.max()-1)*100:.1f}%)")
     logger.info(f"Cold day peak: {cold_day.max():.0f} MW (+{(cold_day.max()/normal_day.max()-1)*100:.1f}%)")
@@ -185,7 +182,7 @@ def analyze_weekly_patterns(plot: bool = False):
     
     weekday_avg = df.iloc[:120]['load'].mean()
     weekend_avg = df.iloc[120:]['load'].mean()
-    logger.info(f"\nWeekly Pattern Analysis")
+    logger.info("\nWeekly Pattern Analysis")
     logger.info(f"Weekday average: {weekday_avg:.0f} MW")
     logger.info(f"Weekend average: {weekend_avg:.0f} MW")
     logger.info(f"Weekend drop: {(1 - weekend_avg/weekday_avg)*100:.1f}%")
@@ -198,7 +195,7 @@ def analyze_ml_forecast():
     
     mae, mape = forecast_with_ml(df_extended)
     
-    logger.info(f"\nMachine Learning Forecast")
+    logger.info("\nMachine Learning Forecast")
     logger.info(f"MAE: {mae:.1f} MW")
     logger.info(f"MAPE: {mape*100:.2f}%")
     logger.error(f"Typical forecast error: {mape*100:.1f}%", exc_info=True)

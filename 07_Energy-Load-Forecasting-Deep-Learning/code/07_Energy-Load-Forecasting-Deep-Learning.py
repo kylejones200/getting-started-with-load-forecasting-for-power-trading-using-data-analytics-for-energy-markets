@@ -159,13 +159,6 @@ logger.info(f"LSTM MAE: {lstm_mae:.4f}")
 logger.info(f"LSTM RMSE: {lstm_rmse:.4f}")
 logger.info(f"LSTM training time: {lstm_time:.2f} seconds")
 
-    Dense,
-    Dropout,
-    Input,
-    LayerNormalization,
-    MultiHeadAttention,
-)
-
 
 def transformer_encoder(inputs, head_size, num_heads, ff_dim, dropout=0):
     attention = MultiHeadAttention(
@@ -203,9 +196,6 @@ transformer_model = build_transformer(seq_length, forecast_horizon)
 # Train
 start_time = time.time()
 history_trans = _train_torch(transformer_model, X_train_lstm, y_train)
-    ],
-    verbose=0,
-)
 transformer_time = time.time() - start_time
 
 # Predict
@@ -266,9 +256,6 @@ tcn_model = build_tcn(seq_length, forecast_horizon)
 # Train
 start_time = time.time()
 history_tcn = _train_torch(tcn_model, X_train_lstm, y_train)
-    ],
-    verbose=0,
-)
 tcn_time = time.time() - start_time
 
 # Predict

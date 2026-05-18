@@ -3,22 +3,41 @@
 Generated script to create Tufte-style visualizations
 """
 
+import logging
+import time
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import signalplot
 import torch
 import torch.nn as nn
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+from sklearn.preprocessing import MinMaxScaler
+from tensorflow.keras.layers import LSTM, Dense, Dropout
+from tensorflow.keras.models import Sequential
 from torch.utils.data import DataLoader, TensorDataset
-import logging
-
-import signalplot
 
 
 class _TransformerForecaster(nn.Module):
     """Transformer forecaster (auto-generated PyTorch replacement for Keras)."""
-    def __init__(self, n_features: int, d_model: int = 64, nhead: int = 4,
-                 ff_dim: int = 128, num_layers: int = 2,
-                 output_size: int = 64, dropout: float = 0.0):
+
+    def __init__(
+        self,
+        n_features: int,
+        d_model: int = 64,
+        nhead: int = 4,
+        ff_dim: int = 128,
+        num_layers: int = 2,
+        output_size: int = 64,
+        dropout: float = 0.0,
+    ):
         super().__init__()
         self.proj = nn.Linear(n_features, d_model)
-        layer = nn.TransformerEncoderLayer(d_model, nhead, ff_dim, dropout, batch_first=True)
+        layer = nn.TransformerEncoderLayer(
+            d_model, nhead, ff_dim, dropout, batch_first=True
+        )
         self.encoder = nn.TransformerEncoder(layer, num_layers)
         self.fc = nn.Linear(d_model, output_size)
 
@@ -27,10 +46,18 @@ class _TransformerForecaster(nn.Module):
         x = self.encoder(x)
         return self.fc(x[:, -1, :])
 
-def _train_torch(model: nn.Module, X_train, y_train, *,
-                 epochs: int = 50, batch_size: int = 32,
-                 lr: float = 0.001, validation_split: float = 0.2,
-                 patience: int = 15) -> nn.Module:
+
+def _train_torch(
+    model: nn.Module,
+    X_train,
+    y_train,
+    *,
+    epochs: int = 50,
+    batch_size: int = 32,
+    lr: float = 0.001,
+    validation_split: float = 0.2,
+    patience: int = 15,
+) -> nn.Module:
     """Standard training loop replacing  + model.fit()."""
     X_t = torch.FloatTensor(X_train)
     y_t = torch.FloatTensor(y_train)
@@ -67,14 +94,25 @@ def _predict_torch(model: nn.Module, X_test) -> "np.ndarray":
     with torch.no_grad():
         return model(torch.FloatTensor(X_test)).numpy()
 
+
 class _TransformerForecaster(nn.Module):
     """Transformer forecaster (auto-generated PyTorch replacement for Keras)."""
-    def __init__(self, n_features: int, d_model: int = 64, nhead: int = 4,
-                 ff_dim: int = 128, num_layers: int = 2,
-                 output_size: int = 64, dropout: float = 0.0):
+
+    def __init__(
+        self,
+        n_features: int,
+        d_model: int = 64,
+        nhead: int = 4,
+        ff_dim: int = 128,
+        num_layers: int = 2,
+        output_size: int = 64,
+        dropout: float = 0.0,
+    ):
         super().__init__()
         self.proj = nn.Linear(n_features, d_model)
-        layer = nn.TransformerEncoderLayer(d_model, nhead, ff_dim, dropout, batch_first=True)
+        layer = nn.TransformerEncoderLayer(
+            d_model, nhead, ff_dim, dropout, batch_first=True
+        )
         self.encoder = nn.TransformerEncoder(layer, num_layers)
         self.fc = nn.Linear(d_model, output_size)
 
@@ -83,10 +121,18 @@ class _TransformerForecaster(nn.Module):
         x = self.encoder(x)
         return self.fc(x[:, -1, :])
 
-def _train_torch(model: nn.Module, X_train, y_train, *,
-                 epochs: int = 100, batch_size: int = 32,
-                 lr: float = 0.001, validation_split: float = 0.2,
-                 patience: int = 15) -> nn.Module:
+
+def _train_torch(
+    model: nn.Module,
+    X_train,
+    y_train,
+    *,
+    epochs: int = 100,
+    batch_size: int = 32,
+    lr: float = 0.001,
+    validation_split: float = 0.2,
+    patience: int = 15,
+) -> nn.Module:
     """Standard training loop replacing  + model.fit()."""
     X_t = torch.FloatTensor(X_train)
     y_t = torch.FloatTensor(y_train)
@@ -122,6 +168,7 @@ def _predict_torch(model: nn.Module, X_test) -> "np.ndarray":
     model.eval()
     with torch.no_grad():
         return model(torch.FloatTensor(X_test)).numpy()
+
 
 def load_config(config_path=None):
     """Load configuration from YAML file."""
@@ -138,11 +185,6 @@ def load_config(config_path=None):
 logger = logging.getLogger(__name__)
 
 
-from pathlib import Path
-
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
 
 # Set random seeds
 np.random.seed(42)
@@ -171,7 +213,6 @@ plt.savefig = savefig_tufte
 
 # Code block 1
 
-
 # Load energy consumption data
 data_path = Path("../../geospatial/datasets/use_OK.csv")
 df = pd.read_csv(data_path)
@@ -194,9 +235,7 @@ ts = ts.interpolate(method="linear").sort_index()
 logger.info(f"Time series length: {len(ts)}")
 logger.info(f"Date range: {ts.index.min()} to {ts.index.max()}")
 
-
 # Code block 2
-from sklearn.preprocessing import MinMaxScaler
 
 scaler = MinMaxScaler()
 ts_scaled = scaler.fit_transform(ts.values.reshape(-1, 1)).flatten()
@@ -222,10 +261,7 @@ y_train, y_test = y[:split_idx], y[split_idx:]
 logger.info(f"Training samples: {len(X_train)}")
 logger.info(f"Test samples: {len(X_test)}")
 
-
 # Code block 3
-import time
-
 
 if tf is not None:
     torch.manual_seed(42)
@@ -246,7 +282,6 @@ lstm_model = Sequential(
     ]
 )
 
-
 # Train
 start_time = time.time()
 early_stop = EarlyStopping(monitor="val_loss", patience=15, restore_best_weights=True)
@@ -256,7 +291,6 @@ lstm_time = time.time() - start_time
 lstm_pred = _predict_torch(lstm_model, X_test_lstm, verbose=0)
 
 # Evaluate
-from sklearn.metrics import mean_absolute_error, mean_squared_error
 
 lstm_mae = mean_absolute_error(y_test[:, 0], lstm_pred[:, 0])
 lstm_rmse = np.sqrt(mean_squared_error(y_test[:, 0], lstm_pred[:, 0]))
@@ -272,7 +306,6 @@ def transformer_encoder(inputs, head_size, num_heads, ff_dim, dropout=0):
     )(inputs, inputs)
     attention = Dropout(dropout)(attention)
     attention = LayerNormalization(epsilon=1e-6)(inputs + attention)
-
     ffn = Dense(ff_dim, activation="relu")(attention)
     ffn = Dense(inputs.shape[-1])(ffn)
     ffn = Dropout(dropout)(ffn)
@@ -285,7 +318,6 @@ def build_transformer(
 ):
     inputs = Input(shape=(seq_length, 1))
     x = inputs
-
     for _ in range(num_layers):
         x = transformer_encoder(x, head_size, num_heads, ff_dim, dropout=0.2)
 
@@ -293,7 +325,6 @@ def build_transformer(
     x = Dense(ff_dim, activation="relu")(x)
     x = Dropout(0.2)(x)
     outputs = Dense(forecast_horizon)(x)
-
     return Model(inputs, outputs)
 
 
@@ -313,9 +344,7 @@ logger.info(f"Transformer MAE: {transformer_mae:.4f}")
 logger.info(f"Transformer RMSE: {transformer_rmse:.4f}")
 logger.info(f"Transformer training time: {transformer_time:.2f} seconds")
 
-
 # Code block 5
-import yaml
 
 
 def tcn_block(inputs, filters, kernel_size=3, dilation_rate=1, dropout=0.2):
@@ -326,12 +355,10 @@ def tcn_block(inputs, filters, kernel_size=3, dilation_rate=1, dropout=0.2):
     )
     conv = Activation("relu")(conv)
     conv = Dropout(dropout)(conv)
-
     # Second convolution
     conv = Conv1D(filters, kernel_size, dilation_rate=dilation_rate, padding="causal")(
         conv
     )
-
     # Residual connection
     if inputs.shape[-1] != filters:
         inputs = Conv1D(filters, 1)(inputs)  # Projection
@@ -344,7 +371,6 @@ def tcn_block(inputs, filters, kernel_size=3, dilation_rate=1, dropout=0.2):
 def build_tcn(seq_length, forecast_horizon, filters=64, num_blocks=3):
     inputs = Input(shape=(seq_length, 1))
     x = inputs
-
     # Stack TCN blocks with increasing dilation
     for i in range(num_blocks):
         dilation = 2**i
@@ -355,7 +381,6 @@ def build_tcn(seq_length, forecast_horizon, filters=64, num_blocks=3):
     x = Dense(64, activation="relu")(x)
     x = Dropout(0.2)(x)
     outputs = Dense(forecast_horizon)(x)
-
     return Model(inputs, outputs)
 
 
@@ -374,7 +399,6 @@ tcn_rmse = np.sqrt(mean_squared_error(y_test[:, 0], tcn_pred[:, 0]))
 logger.info(f"TCN MAE: {tcn_mae:.4f}")
 logger.info(f"TCN RMSE: {tcn_rmse:.4f}")
 logger.info(f"TCN training time: {tcn_time:.2f} seconds")
-
 
 # Code block 6
 results = {
@@ -424,7 +448,6 @@ for model, metrics in results.items():
         f"{model:<15} {metrics['MAE']:<12.4f} {metrics['RMSE']:<12.4f} {metrics['Time']:<12.2f}"
     )
 
-
 # Code block 7
 lstm_model.save("lstm_energy_forecast.h5")
 transformer_model.save("transformer_energy_forecast.h5")
@@ -434,10 +457,8 @@ tcn_model.save("tcn_energy_forecast.h5")
 # import tf2onnx
 # onnx_model = tf2onnx.convert.from_keras(tcn_model, ...)
 
-
 # Code block 8
 # Complete code for reproducibility
 # See individual code blocks above for full implementation
-
 
 logger.info("All images generated successfully!")

@@ -56,7 +56,6 @@ def generate_weekly_forecast(base_load: float = 1000) -> pd.DataFrame:
     """Generate week-ahead load forecast"""
     hours = 24 * 7
     load = []
-
     for day in range(7):
         is_weekend = day >= 5
         daily_base = base_load * (0.85 if is_weekend else 1.0)
@@ -87,7 +86,6 @@ def create_features(df: pd.DataFrame) -> pd.DataFrame:
 def forecast_with_ml(df: pd.DataFrame) -> tuple[float, float]:
     """Train gradient boosting model for load forecasting"""
     df = create_features(df)
-
     feature_cols = [
         "hour",
         "day_of_week",
@@ -99,18 +97,14 @@ def forecast_with_ml(df: pd.DataFrame) -> tuple[float, float]:
     ]
     X = df[feature_cols]
     y = df["load"]
-
     split_idx = int(len(df) * 0.8)
     X_train, X_test = X.iloc[:split_idx], X.iloc[split_idx:]
     y_train, y_test = y.iloc[:split_idx], y.iloc[split_idx:]
-
     model = GradientBoostingRegressor(n_estimators=100, max_depth=5, random_state=42)
     model.fit(X_train, y_train)
-
     y_pred = model.predict(X_test)
     mae = mean_absolute_error(y_test, y_pred)
     mape = mean_absolute_percentage_error(y_test, y_pred)
-
     return mae, mape
 
 
@@ -118,12 +112,10 @@ def analyze_load_curve(plot: bool = False):
     """Visualize typical daily load patterns"""
     weekday_load = generate_base_load_curve(24, 1000)
     weekend_load = generate_base_load_curve(24, 850)
-
     if plot:
         fig, axes = plt.subplots(
             1, 2, figsize=tuple(config.get("output", {}).get("figsize", [10, 3]))
         )
-
         hours = range(24)
         axes[0].plot(
             hours, weekday_load, linewidth=1.5, color="#2c3e50", label="Weekday"
@@ -141,7 +133,6 @@ def analyze_load_curve(plot: bool = False):
         axes[0].set_title("Daily Load Patterns")
         axes[0].legend(frameon=False)
         axes[0].set_xticks([0, 6, 12, 18, 24])
-
         load_factor_weekday = weekday_load / weekday_load.max()
         load_factor_weekend = weekend_load / weekend_load.max()
         axes[1].plot(hours, load_factor_weekday, linewidth=1.5, color="#2c3e50")
@@ -153,7 +144,6 @@ def analyze_load_curve(plot: bool = False):
         axes[1].set_title("Normalized Load Factor")
         axes[1].set_xticks([0, 6, 12, 18, 24])
         axes[1].axhline(0.8, color="gray", linestyle=":", linewidth=0.8)
-
         signalplot.save("load_daily_patterns.png")
 
     logger.info("\nDaily Load Analysis")
@@ -170,10 +160,8 @@ def analyze_weather_impact(plot: bool = False):
     normal_day = apply_weather_impact(base_load, 75, 50)
     hot_humid = apply_weather_impact(base_load, 98, 75)
     cold_day = apply_weather_impact(base_load, 35, 40)
-
     if plot:
         fig, ax = plt.subplots(figsize=(10, 4))
-
         hours = range(24)
         ax.plot(
             hours,
@@ -197,7 +185,6 @@ def analyze_weather_impact(plot: bool = False):
         ax.set_title("Weather Impact on Hourly Load")
         ax.legend(frameon=False)
         ax.set_xticks([0, 6, 12, 18, 24])
-
         signalplot.save("load_weather_impact.png")
 
     logger.info("\nWeather Impact Analysis")
@@ -213,10 +200,8 @@ def analyze_weather_impact(plot: bool = False):
 def analyze_weekly_patterns(plot: bool = False):
     """Visualize week-ahead forecast"""
     df = generate_weekly_forecast(1000)
-
     if plot:
         fig, ax = plt.subplots(figsize=(10, 4))
-
         colors = ["#2c3e50"] * 5 + ["#95a5a6"] * 2
         for day in range(7):
             day_data = df.iloc[day * 24 : (day + 1) * 24]
@@ -248,7 +233,6 @@ def analyze_weekly_patterns(plot: bool = False):
             fontsize=9,
             color="#95a5a6",
         )
-
         signalplot.save("load_weekly_forecast.png")
 
     weekday_avg = df.iloc[:120]["load"].mean()
@@ -266,9 +250,7 @@ def analyze_ml_forecast():
     df_extended["datetime"] = pd.date_range(
         "2025-01-01", periods=len(df_extended), freq="h"
     )
-
     mae, mape = forecast_with_ml(df_extended)
-
     logger.info("\nMachine Learning Forecast")
     logger.info(f"MAE: {mae:.1f} MW")
     logger.info(f"MAPE: {mape * 100:.2f}%")
@@ -277,12 +259,10 @@ def analyze_ml_forecast():
 
 def main():
     logger.info("\nLoad Forecasting for Power Trading\n")
-
     analyze_load_curve()
     analyze_weather_impact()
     analyze_weekly_patterns()
     analyze_ml_forecast()
-
     logger.info(
         "\nOutputs: load_daily_patterns.png, load_weather_impact.png, load_weekly_forecast.png\n"
     )

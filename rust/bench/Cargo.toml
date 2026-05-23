@@ -1,0 +1,13 @@
+[package]
+name = "getting_started_with_load_forecasting_for_power_trading_using_data_analytics_for_energy_markets_bench"
+description = "Standalone Rust benchmark (no Python)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "bench"
+path = "src/main.rs"
+
+[dependencies]
+getting_started_with_load_forecasting_for_power_trading_using_data_analytics_for_energy_markets_core = { path = "../core" }

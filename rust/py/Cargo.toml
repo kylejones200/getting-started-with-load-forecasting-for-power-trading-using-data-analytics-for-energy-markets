@@ -1,0 +1,15 @@
+[package]
+name = "getting_started_with_load_forecasting_for_power_trading_using_data_analytics_for_energy_markets_rs"
+description = "Python bindings (PyO3) for getting_started_with_load_forecasting_for_power_trading_using_data_analytics_for_energy_markets_core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "getting_started_with_load_forecasting_for_power_trading_using_data_analytics_for_energy_markets_rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+getting_started_with_load_forecasting_for_power_trading_using_data_analytics_for_energy_markets_core = { path = "../core" }
+pyo3 = { version = "0.28", features = ["extension-module"] }
+numpy = "0.28"

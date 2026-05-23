@@ -1,0 +1,9 @@
+[package]
+name = "getting_started_with_load_forecasting_for_power_trading_using_data_analytics_for_energy_markets_core"
+description = "Base load curve + weather impact"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"

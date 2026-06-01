@@ -11,14 +11,7 @@ Load forecasting isn't just about predicting how much electricity consumers will
 
 Every megawatt of electricity must be generated at the exact moment it's consumed. This fundamental constraint makes power trading uniquely challenging compared to other commodities. You can't stockpile electricity like you can crude oil. When a utility underestimates load, it must purchase expensive power on the spot market. When it overestimates, it wastes money generating unnecessary electricity.
 
-## About
 
-Place the code for this article in this repository.
-The original article export is saved as `article.md`.
-
-## Files
-
-Add your `.ipynb`, `.py`, `.yaml`, `.js`, `.ts`, or other project files here.
 
 ## Rust performance port
 

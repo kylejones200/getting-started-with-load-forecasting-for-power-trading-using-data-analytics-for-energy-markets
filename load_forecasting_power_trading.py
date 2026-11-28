@@ -9,9 +9,10 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import signalplot
 from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 
 
 def load_config(config_path=None):
@@ -31,7 +32,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 np.random.seed(42)
-signalplot.apply(font_family="serif")
 
 
 def generate_base_load_curve(hours: int = 24, base_load: float = 1000) -> np.ndarray:
@@ -144,7 +144,7 @@ def analyze_load_curve(plot: bool = False):
         axes[1].set_title("Normalized Load Factor")
         axes[1].set_xticks([0, 6, 12, 18, 24])
         axes[1].axhline(0.8, color="gray", linestyle=":", linewidth=0.8)
-        signalplot.save("load_daily_patterns.png")
+        plt.savefig("load_daily_patterns.png")
 
     logger.info("\nDaily Load Analysis")
     logger.info(f"Weekday peak: {weekday_load.max():.0f} MW")
@@ -185,7 +185,7 @@ def analyze_weather_impact(plot: bool = False):
         ax.set_title("Weather Impact on Hourly Load")
         ax.legend(frameon=False)
         ax.set_xticks([0, 6, 12, 18, 24])
-        signalplot.save("load_weather_impact.png")
+        plt.savefig("load_weather_impact.png")
 
     logger.info("\nWeather Impact Analysis")
     logger.info(f"Normal day peak: {normal_day.max():.0f} MW")
@@ -233,7 +233,7 @@ def analyze_weekly_patterns(plot: bool = False):
             fontsize=9,
             color="#95a5a6",
         )
-        signalplot.save("load_weekly_forecast.png")
+        plt.savefig("load_weekly_forecast.png")
 
     weekday_avg = df.iloc[:120]["load"].mean()
     weekend_avg = df.iloc[120:]["load"].mean()
